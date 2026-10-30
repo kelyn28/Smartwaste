@@ -1,5 +1,7 @@
+
 <?php
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,8 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // Future versions are registered the same way:
             // Route::middleware('api')
-            //      ->prefix('api/v2')
-            //      ->group(base_path('routes/api_v2.php'));
+            //     ->prefix('api/v2')
+            //     ->group(base_path('routes/api_v2.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -34,4 +36,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );
+
+        // I-handle ang unauthenticated requests para sa API para mag-return ng 401
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'Unauthenticated.'
+                ], 401);
+            }
+        });
     })->create();
