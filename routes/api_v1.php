@@ -2,28 +2,42 @@
 
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\AuthorsController;
 use Illuminate\Support\Facades\Route;
 
-// Public routes: no token needed
-Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
+// ==========================================
+// 1. PUBLIC ROUTES (Walang token na kailangan)
+// ==========================================
+Route::prefix('v1')->group(function () {
     
-    // Idinagdag para masagot ang login route na hinahanap ng Laravel kapag unauthenticated
-    Route::get('login', function () {
-        return response()->json([
-            'message' => 'Unauthenticated.'
-        ], 401);
-    })->name('login');
+    // Auth routes
+    Route::prefix('auth')->group(function () {
+        Route::post('register', [AuthController::class, 'register']);
+        Route::post('login', [AuthController::class, 'login']);
+        
+        Route::get('login', function () {
+            return response()->json([
+                'message' => 'Unauthenticated.'
+            ], 401);
+        })->name('login');
+    });
+
+    // Public Product and Author views (GET lang, kaya gagana kahit walang token)
+    Route::apiResource('products', ProductController::class)->only(['index', 'show']);
+    Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 });
 
-// Protected routes: the auth:api middleware rejects requests without a valid token (401)
-Route::middleware('auth:api')->group(function () {
+// ==========================================
+// 2. PROTECTED ROUTES (Kailangan ng valid token)
+// ==========================================
+Route::prefix('v1')->middleware('auth:api')->group(function () {
+    
     Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout']);
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
-Route::apiResource('products', ProductController::class)->only(['index', 'show']);
-    
+
+    // Protected Product actions (Tulad ng pag-store ng produkto)
+    Route::apiResource('products', ProductController::class)->only(['store']);
 });

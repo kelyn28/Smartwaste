@@ -9,20 +9,25 @@ use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    /**
-     * GET /api/v1/products
-     * Returns a paginated list (15 per page). Each product is transformed by ProductResource.
-     */
     public function index()
     {
         return ProductResource::collection(Product::paginate());
     }
 
-    /**
-     * GET /api/v1/products/{product}
-     * Returns one product. Laravel loads it from the URL (route model binding)
-     * and answers 404 by itself when it does not exist.
-     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'product' => 'required|string|max:255',
+            'status'  => 'required|string|max:1',
+        ]);
+
+        $product = Product::create($validated);
+
+        return (new ProductResource($product))
+                ->response()
+                ->setStatusCode(201);
+    }
+
     public function show(Product $product)
     {
         return new ProductResource($product);

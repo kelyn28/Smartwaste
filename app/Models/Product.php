@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use illuminate\Database\Eloquent\Relations\BelongsTo;
 /** 
  * Product that belongs to the user (its author).
  * Fillable lists the columns that may be mass assigned with Product::create([...]). 
@@ -23,4 +23,9 @@ class Product extends Model
     {
         return $this->belongsTo(User::class);
     }
+     public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
 }
