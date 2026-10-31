@@ -20,8 +20,8 @@ Route::prefix('v1')->group(function () {
         })->name('login');
     });
 
-    // Product and Author routes (including store)
-    Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store']);
+    // Product and Author routes (including store and destroy)
+    Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store', 'destroy']);
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 
     // Products of one user: GET /api/v1/users/{user}/products
