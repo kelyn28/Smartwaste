@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginUserRequest;
 use App\Http\Requests\Api\RegisterUserRequest;
 use App\Models\User;
-use App\Traits\ApiResponses;
+use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
     // Gives this controller the ok(), success() and error() response helpers
-    use ApiResponses;
+    use ApiResponse;
 
     // User Registration: creates the account and logs the user in immediately
     public function register(RegisterUserRequest $request)
