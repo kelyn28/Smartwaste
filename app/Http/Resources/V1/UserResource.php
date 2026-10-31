@@ -5,32 +5,46 @@ namespace App\Http\Resources\V1;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
-/**
- * Transforms a User model into the JSON structure our API returns.
- */
-class UserResource extends JsonResource
+class ProductResource extends JsonResource
 {
+    /**
+     * Build the array that becomes the JSON response.
+     */
     public function toArray(Request $request): array
     {
         return [
-            'type' => 'user',
+            // What kind of object this is
+            'type' => 'product',
             'id' => $this->id,
+            // The product's own fields, renamed to camelCase for the client
             'attributes' => [
-                'name' => $this->name,
-                'email' => $this->email,
-                // These fields appear only on the authors and users endpoints
-                $this->mergeWhen($request->routeIs(['authors.*', 'users.*']), [
-                    'emailVerifiedAt' => $this->email_verified_at,
-                    'createdAt' => $this->created_at,
-                    'updatedAt' => $this->updated_at,
-                ]),
+                'product' => $this->product,
+                'description' => $this->when(
+                    ! $request->routeIs(['products.index', 'users.products.index']),
+                    $this->description
+                ),
+                'status' => $this->status,
+                'createdAt' => $this->created_at,
+                'updatedAt' => $this->updated_at,
             ],
-            // The products array, present only when requested with ?include=products
-            'includes' => ProductResource::collection($this->whenLoaded('products')),
-
-            // Link to this user
+            // Related objects: for now only the id of the author
+            'relationships' => [
+                'author' => [
+                    'data' => [
+                        'type' => 'user',
+                        'id' => $this->user_id,
+                    ],
+                    // Link to the author's own endpoint
+                    'links' => [
+                        'self' => route('authors.show', ['author' => $this->user_id]),
+                    ],
+                ],
+            ],
+            // The author object, present only when requested with ?include=author
+            'includes' => new UserResource($this->whenLoaded('author')),
+            // Link to this product
             'links' => [
-                'self' => route('authors.show', ['author' => $this->id]),
+                'self' => route('products.show', ['product' => $this->id]),
             ],
         ];
     }
