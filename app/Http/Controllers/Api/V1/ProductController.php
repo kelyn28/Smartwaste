@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\Product;
 use App\Http\Resources\V1\ProductResource;
 use App\Http\Filters\V1\ProductFilter;
+use App\Http\Requests\Api\V1\StoreProductRequest;
 use Illuminate\Http\Request;
 
 class ProductController extends APIController
@@ -21,18 +22,17 @@ class ProductController extends APIController
         );
     }
 
-    public function store(Request $request)
+    /**
+     * POST /api/v1/products
+     * Validates the body with StoreProductRequest, then creates the product.
+     * Laravel answers 201 Created automatically for a newly created resource.
+     */
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            'product' => 'required|string|max:255',
-            'status'  => 'required|string|max:1',
-        ]);
-
-        $product = Product::create($validated);
-
-        return (new ProductResource($product))
-                ->response()
-                ->setStatusCode(201);
+        // mappedAttributes() converts the nested JSON into database columns
+        return new ProductResource(
+            Product::create($request->mappedAttributes())
+        );
     }
 
     public function show(Product $product)

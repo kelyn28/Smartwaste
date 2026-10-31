@@ -20,8 +20,8 @@ Route::prefix('v1')->group(function () {
         })->name('login');
     });
 
-    // Public Product and Author views (GET lang, kaya gagana kahit walang token)
-    Route::apiResource('products', ProductController::class)->only(['index', 'show']);
+    // Product and Author routes (including store)
+    Route::apiResource('products', ProductController::class)->only(['index', 'show', 'store']);
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
 
     // Products of one user: GET /api/v1/users/{user}/products
@@ -36,7 +36,4 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
-
-    // Protected Product actions (Tulad ng pag-store ng produkto)
-    Route::apiResource('products', ProductController::class)->only(['store']);
 });

@@ -1,8 +1,11 @@
 <?php
 
 namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\APIController;
 use App\Http\Resources\V1\UserResource;
 use App\Models\User;
+use App\Http\Filters\V1\AuthorFilter;
 
 /**
  * Read-only view of the users who have written products (the "authors").
@@ -13,14 +16,12 @@ class AuthorsController extends APIController
      * GET /api/v1/authors
      * Lists only users who own at least one product, 15 per page.
      */
-    public function index()
+    public function index(AuthorFilter $filters)
     {
-        // ?include=products: load each author's products in one extra query
-        if ($this->include('products')) {
-            return UserResource::collection(User::has('products')->with('products')->paginate());
-        }
-
-        return UserResource::collection(User::has('products')->paginate());
+        // Authors only, with the filters and sorting from the URL applied
+        return UserResource::collection(
+            User::has('products')->filter($filters)->paginate()
+        );
     }
 
     /**
