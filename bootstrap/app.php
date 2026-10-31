@@ -18,10 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Runs after the other routes are registered
         then: function () {
             // Version 1 of the API: every URL starts with /api/v1
-            Route::middleware('api')
-                ->prefix('api/v1')
+           Route::middleware('api')
+                ->prefix('api')
                 ->group(base_path('routes/api_v1.php'));
-
+        
             // Future versions are registered the same way:
             // Route::middleware('api')
             //     ->prefix('api/v2')

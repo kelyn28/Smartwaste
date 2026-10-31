@@ -3,11 +3,9 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\AuthorsController;
+use App\Http\Controllers\Api\V1\UserProductsController;
 use Illuminate\Support\Facades\Route;
 
-// ==========================================
-// 1. PUBLIC ROUTES (Walang token na kailangan)
-// ==========================================
 Route::prefix('v1')->group(function () {
     
     // Auth routes
@@ -25,11 +23,12 @@ Route::prefix('v1')->group(function () {
     // Public Product and Author views (GET lang, kaya gagana kahit walang token)
     Route::apiResource('products', ProductController::class)->only(['index', 'show']);
     Route::apiResource('authors', AuthorsController::class)->only(['index', 'show']);
+
+    // Products of one user: GET /api/v1/users/{user}/products
+    Route::apiResource('users.products', UserProductsController::class)->only(['index']);
 });
 
-// ==========================================
-// 2. PROTECTED ROUTES (Kailangan ng valid token)
-// ==========================================
+
 Route::prefix('v1')->middleware('auth:api')->group(function () {
     
     Route::prefix('auth')->group(function () {
