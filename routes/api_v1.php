@@ -28,8 +28,8 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('users.products', UserProductsController::class)->only(['index']);
 });
 
-// Protected routes na nangangailangan ng Bearer Token (Sanctum o API guard na ginagamit mo)
-Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
+// Protected routes use the JWT API guard configured in config/auth.php.
+Route::prefix('v1')->middleware('auth:api')->group(function () {
     
     // Auth actions na may auth
     Route::prefix('auth')->group(function () {
@@ -37,6 +37,15 @@ Route::prefix('v1')->middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
         Route::post('refresh', [AuthController::class, 'refresh']);
     });
+
+    // Nested product changes use the user in the URL and enforce scoped binding.
+    Route::apiResource('users.products', UserProductsController::class)
+        ->only(['store', 'destroy'])
+        ->scoped();
+    Route::put('users/{user}/products/{product}', [UserProductsController::class, 'replace'])
+        ->scopeBindings();
+    Route::patch('users/{user}/products/{product}', [UserProductsController::class, 'update'])
+        ->scopeBindings();
 
     // Product modifications na nangangailangan ng tamang User token at Policy check
     Route::post('products', [ProductController::class, 'store']);

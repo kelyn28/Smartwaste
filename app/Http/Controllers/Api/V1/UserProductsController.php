@@ -2,28 +2,66 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Controllers\Controller;
-use App\Models\User;
-use Illuminate\Http\Request;
+use App\Http\Requests\Api\V1\ReplaceProductRequest;
+use App\Http\Requests\Api\V1\StoreProductRequest;
+use App\Http\Requests\Api\V1\UpdateProductRequest;
 use App\Http\Resources\V1\ProductResource;
+use App\Models\Product;
+use App\Models\User;
 
-class UserProductsController extends Controller
+class UserProductsController extends APIController
 {
-    public function index(Request $request, $userId)
+    /** GET /api/v1/users/{user}/products */
+    public function index(User $user)
     {
-        // Subukang hanapin ang user, pero kung wala, kunin na lang ang pinakaunang user sa database
-        $user = User::find($userId) ?? User::first();
+        return ProductResource::collection($user->products()->get());
+    }
 
-        if (!$user) {
-            return response()->json(['message' => 'No users found in database.'], 404);
+    /** POST /api/v1/users/{user}/products */
+    public function store(StoreProductRequest $request, User $user)
+    {
+        if ($this->isAble('store', Product::class)) {
+            return new ProductResource(
+                Product::create($request->mappedAttributes(['user' => 'user_id']))
+            );
         }
 
-        $query = $user->products();
+        return $this->notAuthorized('You are not authorized to create that resource.');
+    }
 
-        if ($request->has('status')) {
-            $query->where('status', $request->query('status'));
+    /** PUT /api/v1/users/{user}/products/{product} */
+    public function replace(ReplaceProductRequest $request, User $user, Product $product)
+    {
+        if ($this->isAble('replace', $product)) {
+            $product->update($request->mappedAttributes());
+
+            return new ProductResource($product);
         }
 
-        return ProductResource::collection($query->get());
+        return $this->notAuthorized('You are not authorized to replace that resource.');
+    }
+
+    /** PATCH /api/v1/users/{user}/products/{product} */
+    public function update(UpdateProductRequest $request, User $user, Product $product)
+    {
+        if ($this->isAble('update', $product)) {
+            $product->update($request->mappedAttributes());
+
+            return new ProductResource($product);
+        }
+
+        return $this->notAuthorized('You are not authorized to update that resource.');
+    }
+
+    /** DELETE /api/v1/users/{user}/products/{product} */
+    public function destroy(User $user, Product $product)
+    {
+        if ($this->isAble('delete', $product)) {
+            $product->delete();
+
+            return $this->ok('Product successfully deleted');
+        }
+
+        return $this->notAuthorized('You are not authorized to delete that resource.');
     }
 }
